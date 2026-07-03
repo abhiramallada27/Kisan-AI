@@ -1,0 +1,166 @@
+{
+  "app_name": "Kisan AI",
+  "personality": "4 Tactile / Playful LIGHT",
+  "personality_one_liner": "Chunky, approachable, offline-first interface built with oversized tap targets and high-contrast earthy colors for elderly farmers.",
+  "color": {
+    "surface": "#F5F9F1",
+    "onSurface": "#1C2A1E",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#1C2A1E",
+    "surfaceTertiary": "#E8F3E8",
+    "onSurfaceTertiary": "#14532D",
+    "surfaceInverse": "#14532D",
+    "onSurfaceInverse": "#FFFFFF",
+    "brand": "#14532D",
+    "brandPrimary": "#D97706",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#FBBF24",
+    "onBrandSecondary": "#451A03",
+    "brandTertiary": "#D1EADD",
+    "onBrandTertiary": "#0F5132",
+    "success": "#22C55E",
+    "onSuccess": "#FFFFFF",
+    "warning": "#F59E0B",
+    "onWarning": "#451A03",
+    "error": "#EF4444",
+    "onError": "#FFFFFF",
+    "info": "#3B82F6",
+    "onInfo": "#FFFFFF",
+    "border": "#E5E7EB",
+    "borderStrong": "#D1D5DB"
+  },
+  "typography": {
+    "displayFontFamily": "Figtree",
+    "textFontFamily": "Figtree",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous vertical breathing room for readability. Avoid dense packing. Tap targets must be at least 48pt.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "2",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [
+      "Use solid surface colors with elevation to ensure readability for rural users on low-end devices."
+    ],
+    "dont's": [
+      "No blur effects or glassmorphism as it negatively impacts performance on entry-level Androids."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-blur",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Home",
+      "purpose": "A comprehensive dashboard giving farmers immediate overview of alerts, weather, prices, and crop health.",
+      "states": {
+        "loading": "Skeleton cards with soft pulsing animation.",
+        "empty": "Welcome state with a prompt to add the first farm land.",
+        "error": "Offline mode banner at the top, showing cached data."
+      },
+      "layout": "Header with 'Welcome, Farmer', avatar, and logo. Vertical scroll view with generously padded cards (lg radius). Order: 1. Alert Card (Peach/Orange background). 2. Weather Card (Blue tint). 3. Prices Card (White, showing recent market updates). 4. Crop Analysis Card (Features prominent 'Upload Photo'/'Take Photo' buttons, symptom chips wrapped in a flex layout, voice input field, and a massive brandPrimary CTA). 5. My Lands horizontal scroll. 6. Quick Action grid (3 tiles)."
+    },
+    {
+      "name": "Prices",
+      "purpose": "Track live market rates for crops across Local, APMC, and Export markets.",
+      "states": {
+        "loading": "List skeletons.",
+        "empty": "No price data available for selected region. 'Change Region' CTA.",
+        "error": "Failed to sync live prices. 'Retry' button."
+      },
+      "layout": "Sticky search bar at the top. Horizontal scroll view for category pills (Local, APMC, Export). A prominent 'Smart Analysis' card with a green background and an orange CTA. Below this, a vertical list of live market rates with price and percentage change indicators. Bottom cards for Pro Tips and Alerts."
+    },
+    {
+      "name": "Talk AI",
+      "purpose": "The core voice-first conversational interface for crop diagnosis and general farming advice.",
+      "states": {
+        "loading": "Listening indicator (pulsing mic icon).",
+        "empty": "Initial greeting from AI with suggested voice prompts.",
+        "error": "Speech recognition failed. 'Tap to try again'."
+      },
+      "layout": "Chat-style interface. Big 'Talk to AI' title and subtitle. User chat bubbles in dark green (surfaceInverse). AI responses in white cards (surfaceSecondary). Include the 'Dual Verification Required' card with Yes/No pill buttons in yellow (brandSecondary). Bottom area contains 'Upload Photo' and 'Recommended Fertilizers' action buttons above the safe area. The floating mic button from the tab bar sits above these."
+    },
+    {
+      "name": "Weather",
+      "purpose": "Detailed local weather forecasting tailored for agricultural decisions.",
+      "states": {
+        "loading": "Weather map skeleton.",
+        "empty": "Location permission required to fetch weather.",
+        "error": "Unable to load forecast. Show last known weather."
+      },
+      "layout": "Red critical alert banner at the absolute top. Massive blue hero card showing current temp, condition, and rain probability. Two-column grid for Humidity and Wind Speed. Green 'Agricultural Action' card for critical advice. Horizontal scroll for 'Next 24 Hours' pills (highlight current hour in green). Soil moisture row at the bottom."
+    },
+    {
+      "name": "My Lands",
+      "purpose": "Manage farm plots, view sync status, and track crop distribution.",
+      "states": {
+        "loading": "List of land card skeletons.",
+        "empty": "Illustration of an empty field with a large 'Add Your First Land' dashed button.",
+        "error": "Failed to load land details."
+      },
+      "layout": "Top row with 'Cloud Synced' and 'Offline Ready' pill indicators. Two side-by-side stat cards (Total Area, Active Crops). Vertical list of 'Your Estates'. Each estate is a rich card with an image on the left, tags for Own/Lease, acres, crop type, and a 'Manage' CTA. At the bottom, a prominent dashed 'Add New Land' card."
+    }
+  ],
+  "images": {
+    "farmer_avatar": {
+      "url": "https://images.pexels.com/photos/32277759/pexels-photo-32277759.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Elderly Indian farmer smiling"
+    },
+    "rice_field": {
+      "url": "https://images.unsplash.com/photo-1602989106211-81de671c23a9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODR8MHwxfHNlYXJjaHwxfHxyaWNlJTIwZmllbGQlMjBsYW5kc2NhcGV8ZW58MHx8fHwxNzgzMDkxNjE2fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Lush green rice field landscape"
+    },
+    "groundnut_field": {
+      "url": "https://images.unsplash.com/photo-1719846923269-6fdf75444cb8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwxfHxncm91bmRudXQlMjBwbGFudHxlbnwwfHx8fDE3ODMwOTE2MTZ8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Groundnut plant in the field"
+    },
+    "lemon_tree": {
+      "url": "https://images.pexels.com/photos/14704981/pexels-photo-14704981.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Lemon tree with ripe fruits"
+    },
+    "disease_yellow_leaves": {
+      "url": "https://images.unsplash.com/photo-1758798368726-c3484ab2fb39?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODR8MHwxfHNlYXJjaHwxfHxwbGFudCUyMGRpc2Vhc2UlMjB5ZWxsb3clMjBsZWF2ZXN8ZW58MHx8fHwxNzgzMDkxNjE2fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Yellow leaves plant disease"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette: Use surfaceInverse (#14532D) for prominent headers and active tab icons, brandPrimary (#D97706) for primary CTAs, and brandSecondary (#FBBF24) strictly for the floating central Talk AI mic button.",
+    "Navigation configuration: Set up 5 bottom tabs (Home, Prices, Talk AI, Weather, Schemes). The Talk AI tab MUST be customized as a floating, elevated pill/button overlapping the tab bar.",
+    "Accessibility & Demographics: Target audience has low digital literacy and declining eyesight. Use generous padding (minimum md/lg), minimum 48pt tap targets, and large typography (lg/xl base sizes for important text).",
+    "Offline-first constraints: Mock indicators for 'Cloud Synced' / 'Offline Ready' using the success and warning colors to simulate intermittent connectivity handling.",
+    "Dual Verification UI: On the Talk AI tab, the verification card must have a distinct yellow (warning/brandSecondary) background to attract immediate attention, requiring explicit Yes/No taps from the user.",
+    "No glassmorphism: Rely strictly on solid colors, borders, and tier 2 shadows for elevation to ensure rendering performance on entry-level Android devices.",
+    "Use Phosphor icons in filled style for active states and outlined for inactive states. Avoid abstract or overly clever iconography; use literal, clear symbols."
+  ]
+}
