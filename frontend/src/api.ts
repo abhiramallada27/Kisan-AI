@@ -31,6 +31,10 @@ export const api = {
   diagnoseVerify: (body: any) => req("/diagnose/verify", { method: "POST", body: JSON.stringify(body) }),
   chat: (body: any) => req("/chat", { method: "POST", body: JSON.stringify(body) }),
   schemes: () => req("/schemes"),
+  stt: (audio_base64: string, language: string, filename = "audio.webm") =>
+    req("/stt", { method: "POST", body: JSON.stringify({ audio_base64, language, filename }) }),
+  saveReport: (body: any) => req("/reports", { method: "POST", body: JSON.stringify(body) }),
+  reports: (userId: string) => req(`/reports/${userId}`),
 };
 
 const K = { user: "kisan.user", onboarded: "kisan.onboarded", language: "kisan.language" };

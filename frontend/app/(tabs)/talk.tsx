@@ -204,9 +204,6 @@ export default function Talk() {
 
         {/* Input */}
         <View style={styles.inputBar}>
-          <Pressable style={styles.micInputBtn} onPress={() => setVoiceOpen(true)} testID="talk-mic-btn">
-            <Ionicons name="mic" size={22} color={colors.brand} />
-          </Pressable>
           <TextInput
             testID="chat-input"
             placeholder="Type or tap mic to speak..."
@@ -216,9 +213,15 @@ export default function Talk() {
             style={styles.chatInput}
             onSubmitEditing={() => send(input)}
           />
-          <Pressable style={styles.sendBtn} onPress={() => send(input)} testID="send-btn" disabled={busy}>
-            <Ionicons name="send" size={20} color="#fff" />
-          </Pressable>
+          {input.trim().length === 0 ? (
+            <Pressable style={styles.micInputBtn} onPress={() => setVoiceOpen(true)} testID="talk-mic-btn">
+              <Ionicons name="mic" size={22} color="#fff" />
+            </Pressable>
+          ) : (
+            <Pressable style={styles.sendBtn} onPress={() => send(input)} testID="send-btn" disabled={busy}>
+              <Ionicons name="send" size={20} color="#fff" />
+            </Pressable>
+          )}
         </View>
 
         <VoiceListenModal
@@ -272,6 +275,6 @@ const styles = StyleSheet.create({
 
   inputBar: { position: "absolute", bottom: 96, left: spacing.md, right: spacing.md, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", padding: 6, borderRadius: radius.pill, ...shadow.strong, borderWidth: 1, borderColor: colors.border },
   chatInput: { flex: 1, fontSize: font.md, paddingHorizontal: spacing.sm, paddingVertical: 8, color: colors.onSurface },
-  micInputBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surfaceTertiary, alignItems: "center", justifyContent: "center" },
+  micInputBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" },
   sendBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" },
 });

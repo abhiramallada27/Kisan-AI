@@ -283,9 +283,20 @@ export default function Home() {
               )}
 
               <View style={styles.resultActions}>
-                <Pressable style={styles.saveBtn} testID="save-report">
-                  <Ionicons name="bookmark-outline" size={18} color={colors.brand} />
-                  <Text style={styles.saveText}>Save Report</Text>
+                <Pressable style={styles.saveBtn} testID="save-report" onPress={async () => {
+                  try {
+                    if (!user) return;
+                    await api.saveReport({
+                      user_id: user.id,
+                      disease: result.disease,
+                      confidence: result.confidence || 85,
+                      advice: result.advice,
+                    });
+                    setResult({ ...result, saved: true });
+                  } catch {}
+                }}>
+                  <Ionicons name={result.saved ? "checkmark" : "bookmark-outline"} size={18} color={colors.brand} />
+                  <Text style={styles.saveText}>{result.saved ? "Saved" : "Save Report"}</Text>
                 </Pressable>
                 <Pressable style={styles.newBtn} onPress={resetAnalysis} testID="new-analysis">
                   <Ionicons name="refresh" size={18} color="#fff" />

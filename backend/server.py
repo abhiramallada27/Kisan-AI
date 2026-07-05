@@ -13,6 +13,9 @@ from typing import List, Optional
 from datetime import datetime, timezone
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
+from openai import OpenAI
+import base64 as _b64
+import io as _io
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -480,9 +483,49 @@ async def diagnose_verify(req: DiagnoseVerifyRequest):
 
 
 # ---------- Voice / Text Chat ----------
+def _price_context() -> str:
+    lines = [f"- {p['crop']} at {p['market']}: ₹{p['price']}/{p['unit']} ({p['change_pct']}% today)" for p in SEED_PRICES]
+    return "Current market prices in Andhra Pradesh / Telangana today:\n" + "\n".join(lines)
+
+
+def _keywords_trigger_prices(msg: str) -> bool:
+    m = msg.lower()
+    for k in ["price", "rate", "cost", "sell", "mandi", "market", "ధర", "రేటు", "మార్కెట్", "బజార్", "కీమత", "दाम", "भाव", "मंडी"]:
+        if k in m: return True
+    return False
+
+
+def _keywords_trigger_weather(msg: str) -> bool:
+    m = msg.lower()
+    for k in ["weather", "rain", "cyclone", "storm", "వాతావరణ", "వర్షం", "మేఘ", "बारिश", "मौसम"]:
+        if k in m: return True
+    return False
+
+
+async def _weather_context() -> str:
+    try:
+        w = await get_weather()  # default location
+        cur = w.get("current", {})
+        return (
+            f"Current weather in {w['location']['name']}: {cur.get('temp')}°C, humidity {cur.get('humidity')}%, "
+            f"wind {cur.get('wind_speed')} km/h, rain probability {cur.get('rain_prob')}%."
+        )
+    except Exception:
+        return ""
+
+
 @api_router.post("/chat")
 async def chat(req: ChatRequest):
-    reply = await call_gemini(req.session_id, req.message, req.language, req.image_base64)
+    # Enrich context with prices/weather if relevant
+    enrichment = ""
+    if _keywords_trigger_prices(req.message):
+        enrichment += _price_context() + "\n\n"
+    if _keywords_trigger_weather(req.message):
+        enrichment += (await _weather_context()) + "\n\n"
+
+    final_message = (enrichment + req.message) if enrichment else req.message
+
+    reply = await call_gemini(req.session_id, final_message, req.language, req.image_base64)
     # store message log
     await db.chat_messages.insert_one({
         "id": str(uuid.uuid4()),
@@ -515,6 +558,66 @@ async def chat(req: ChatRequest):
         "needs_verification": needs_verification,
         "follow_up_questions": follow_up,
     }
+
+
+# ---------- Speech-to-Text (Whisper) ----------
+_openai_client = OpenAI(api_key=EMERGENT_LLM_KEY) if EMERGENT_LLM_KEY else None
+
+
+class STTRequest(BaseModel):
+    audio_base64: str
+    filename: str = "audio.webm"
+    language: str = "te"
+
+
+@api_router.post("/stt")
+async def stt(req: STTRequest):
+    if not _openai_client:
+        raise HTTPException(500, "STT not configured")
+    try:
+        raw = _b64.b64decode(req.audio_base64)
+        buf = _io.BytesIO(raw)
+        buf.name = req.filename
+        lang_map = {"te": "te", "hi": "hi", "en": "en"}
+        result = _openai_client.audio.transcriptions.create(
+            model="whisper-1",
+            file=buf,
+            language=lang_map.get(req.language, "en"),
+        )
+        return {"text": result.text or ""}
+    except Exception as e:
+        logger.exception("STT failed")
+        raise HTTPException(500, f"STT failed: {str(e)[:150]}")
+
+
+# ---------- Saved Reports ----------
+class SaveReportRequest(BaseModel):
+    user_id: str
+    disease: str
+    confidence: float
+    advice: str
+    image_base64: Optional[str] = None
+
+
+@api_router.post("/reports")
+async def save_report(req: SaveReportRequest):
+    doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": req.user_id,
+        "disease": req.disease,
+        "confidence": req.confidence,
+        "advice": req.advice,
+        "image_base64": req.image_base64,
+        "created_at": datetime.now(timezone.utc),
+    }
+    await db.reports.insert_one(doc)
+    return {"success": True, "id": doc["id"]}
+
+
+@api_router.get("/reports/{user_id}")
+async def list_reports(user_id: str):
+    docs = await db.reports.find({"user_id": user_id}, {"_id": 0, "image_base64": 0}).sort("created_at", -1).to_list(50)
+    return {"items": docs}
 
 
 # ---------- Schemes (static curated) ----------
