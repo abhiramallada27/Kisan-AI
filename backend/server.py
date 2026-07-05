@@ -594,6 +594,12 @@ async def list_diagnoses(user_id: str):
     return {"items": docs}
 
 
+@api_router.get("/conversations/{user_id}")
+async def list_conversations(user_id: str):
+    docs = await db.chat_messages.find({"user_id": user_id}, {"_id": 0}).sort("created_at", -1).to_list(50)
+    return {"items": docs}
+
+
 # ---------- Mount + CORS ----------
 app.include_router(api_router)
 

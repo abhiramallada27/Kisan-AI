@@ -40,8 +40,7 @@ export default function TabsLayout() {
           title: "",
           tabBarIcon: ({ focused }) => (
             <View style={styles.talkPill} testID="tab-talk">
-              <Ionicons name="mic" size={28} color={colors.onBrandSecondary} />
-              <Text style={styles.talkText}>TALK AI</Text>
+              <Ionicons name="mic" size={30} color={colors.onBrandSecondary} />
             </View>
           ),
         }}

@@ -6,6 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Speech from "expo-speech";
 import { colors, spacing, radius, font, shadow } from "@/src/theme";
 import { api, store } from "@/src/api";
+import VoiceListenModal from "@/src/components/VoiceListenModal";
 
 type Msg = {
   role: "user" | "ai";
@@ -26,6 +27,7 @@ export default function Talk() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [sessionId] = useState(() => `sess-${Date.now()}`);
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
@@ -202,9 +204,12 @@ export default function Talk() {
 
         {/* Input */}
         <View style={styles.inputBar}>
+          <Pressable style={styles.micInputBtn} onPress={() => setVoiceOpen(true)} testID="talk-mic-btn">
+            <Ionicons name="mic" size={22} color={colors.brand} />
+          </Pressable>
           <TextInput
             testID="chat-input"
-            placeholder="Type or speak..."
+            placeholder="Type or tap mic to speak..."
             placeholderTextColor={colors.muted}
             value={input}
             onChangeText={setInput}
@@ -215,6 +220,13 @@ export default function Talk() {
             <Ionicons name="send" size={20} color="#fff" />
           </Pressable>
         </View>
+
+        <VoiceListenModal
+          visible={voiceOpen}
+          lang={lang}
+          onClose={() => setVoiceOpen(false)}
+          onTranscript={(t) => { setInput(""); send(t); }}
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -258,7 +270,8 @@ const styles = StyleSheet.create({
   quickBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: "#fff", padding: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.brandTertiary },
   quickBtnText: { color: colors.brand, fontWeight: "700" },
 
-  inputBar: { position: "absolute", bottom: 96, left: spacing.md, right: spacing.md, flexDirection: "row", gap: 8, backgroundColor: "#fff", padding: 6, borderRadius: radius.pill, ...shadow.strong, borderWidth: 1, borderColor: colors.border },
-  chatInput: { flex: 1, fontSize: font.md, paddingHorizontal: spacing.md, paddingVertical: 8, color: colors.onSurface },
+  inputBar: { position: "absolute", bottom: 96, left: spacing.md, right: spacing.md, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", padding: 6, borderRadius: radius.pill, ...shadow.strong, borderWidth: 1, borderColor: colors.border },
+  chatInput: { flex: 1, fontSize: font.md, paddingHorizontal: spacing.sm, paddingVertical: 8, color: colors.onSurface },
+  micInputBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surfaceTertiary, alignItems: "center", justifyContent: "center" },
   sendBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" },
 });
